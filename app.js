@@ -18,13 +18,13 @@ let students = [
     {
         id: 1,
         name: 'John Mensah',
-        Course: 'Computer Science',
+        course: 'Computer Science',
         level: 200
     },
     {
         id: 2,
         name: 'Ama Serwaa',
-        Course: 'Information Technology',
+        course: 'Information Technology',
         level: 300
     }
 ];
@@ -37,14 +37,16 @@ app.get('/students',(req, res)=> {
 
 //Get Student by ID || Reyrieve One student
 app.get('/students/:id',(req, res) => {
-    const id =parseInt(req.params.id);
+    const id = parseInt(req.params.id);
     const student = students.find(s => s.id === id);
-})
-if(!students){
-    return res.status(404).json({error: 'Student not found'});
 
-    res.json(students);
+if(!student){
+    return res.status(404).json({
+        error: "Student not found"
+    });
 }
+res.json(student);
+});
 
 //Post a new student || Create a new student
 app.post('/students', (req, res)=> {
@@ -71,11 +73,11 @@ app.put('/students/:id', (req, res) => {
     const student = students.find(s => s.id === id);
 
     if(!student){
-        return res.status(400).json({error : 'Student not found'});
+        return res.status(404).json({error : 'Student not found'});
     }
     const {name, course, level} = req.body;
     if(name) student.name = name;
-    if(course) student.Course = course;
+    if(course) student.course = course;
     if(level) student.level = level;
     res.json(student);
 });
@@ -87,7 +89,7 @@ app.delete('/students/:id',(req , res)=>{
     const student = students.find(s => s.id === id);
 
     if(!student){
-        return res.status(400).json({error : 'Student not found'});
+        return res.status(404).json({error : 'Student not found'});
     }
     students = students.filter(s => s.id !== id);
     res.json({message: 'Student deleted successfully'});
