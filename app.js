@@ -54,8 +54,15 @@ app.post('/students', (req, res)=> {
 
     //Basic Validation
     if(!name || !course || !level){
-        return res.status(400).json({error: 'Name, course, and level are required'});
+        return res.status(400).json({
+            error: 'Name, course, and level are required'});
     }
+    else if (name === "" || course === "" || level === "" || level < 100 || level > 400 ){
+        return res.status(400).json({
+            error: 'Invalid input. Please provide valid name, course, and level (100-400)'});
+    }  
+    
+    
     const newStudent = {
         id: nextId++,
         name,
