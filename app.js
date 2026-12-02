@@ -53,20 +53,25 @@ app.post('/students', (req, res)=> {
     const {name, course, level} = req.body;
 
     //Basic Validation
-    if(!name || !course || !level){
-        return res.status(400).json({
-            error: 'Name, course, and level are required'});
-    }
-    else if (name === "" || course === "" || level === "" || level < 100 || level > 400 ){
-        return res.status(400).json({
-            error: 'Invalid input. Please provide valid name, course, and level (100-400)'});
-    }  
+    if(
+        typeof name !== 'string' ||
+        !name.trim() ||
+        typeof course !== 'string' ||
+        !course.trim() ||
+        typeof level !== number ||
+        !Number.isInteger(level) ||
+        level < 100 || level > 400
+    ){
+        return res.status(400).json(
+            {err: 'Provide a valid name, course and level between 100 and 400'}
+        )
+        }
     
     
     const newStudent = {
         id: nextId++,
-        name,
-        course,
+        name: name.trim(),
+        course: course.trim(),
         level
     };
     students.push(newStudent);
@@ -76,12 +81,28 @@ app.post('/students', (req, res)=> {
 
 //Put a student || Update a student
 app.put('/students/:id', (req, res) => {
-    const id = parseInt(req.params.id);
+   
+    
+
+    //Validate Student id 
+    const id = Number(req.params.id);
+
+    if(!Number.isInteger(id) || id <= 0 ){
+        return res.status(404).json({error : 'Invalid student ID'});
+    }
+
+    //Find Student
     const student = students.find(s => s.id === id);
 
     if(!student){
-        return res.status(404).json({error : 'Student not found'});
+        return res.status(404).json({
+            err: 'Student found'
+        })
+
     }
+
+
+
     const {name, course, level} = req.body;
     if(name) student.name = name;
     if(course) student.course = course;
