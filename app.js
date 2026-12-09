@@ -3,11 +3,25 @@ require('dotenv').config();
 const express = require('express');
 
 const app = express();
+const requestLogger = require('./middleware/requestLogger')
+const errorHandler = require('./middleware/errorhandler')
+const notFound = require('./middleware/notFound')
+
+// Student routes
+const studentRoutes = require('./routes/studentRoutes');
 
 const PORT = process.env.PORT || 3000;
 
-// Middleware
+
+// Built-in Middleware
 app.use(express.json());
+
+//custom Middleware
+app.use(requestLogger);
+app.use('/students', studentRoutes);
+app.use(notFound);
+app.use(errorHandler);
+
 
 // Home route
 app.get('/', (req, res) => {
@@ -16,10 +30,9 @@ app.get('/', (req, res) => {
     });
 });
 
-// Student routes
-const studentRoutes = require('./routes/studentRoutes');
 
-app.use('/students', studentRoutes);
+
+
 
 // Start server
 app.listen(PORT, () => {
