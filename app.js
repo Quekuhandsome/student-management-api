@@ -3,8 +3,9 @@ require('dotenv').config();
 const express = require('express');
 
 const app = express();
+const connectDB = require('./config/db')
 const requestLogger = require('./middleware/requestLogger')
-const errorHandler = require('./middleware/errorhandler')
+const errorHandler = require('./middleware/errorHandler')
 const notFound = require('./middleware/notFound')
 
 // Student routes
@@ -41,6 +42,15 @@ app.use(errorHandler);
 
 
 // Start server
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+const startServer = async() => {
+
+    await connectDB();
+
+    app.listen(PORT, ()=>{
+        console.log(`Server is running on port ${PORT}`);
+    });
+};
+startServer().catch((error) => {
+    console.error('Application startup failed:', error);
+    process.exit(1);
+});;
