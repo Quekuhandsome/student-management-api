@@ -18,10 +18,9 @@ app.use(express.json());
 
 //custom Middleware
 app.use(requestLogger);
-app.use('/students', studentRoutes);
-app.use(notFound);
-app.use(errorHandler);
 
+//student routes
+app.use('/students', studentRoutes);
 
 // Home route
 app.get('/', (req, res) => {
@@ -30,6 +29,13 @@ app.get('/', (req, res) => {
     });
 });
 
+
+
+//handle 404 errors for undefined routes
+app.use(notFound);
+
+//Centralized error handler
+app.use(errorHandler);
 
 
 

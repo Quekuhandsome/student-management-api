@@ -4,7 +4,7 @@ const notFound = (req, res, next) => {
 
     );
      
-    error.status = 401;
+    error.status = 404;
 
     next(error);
 
