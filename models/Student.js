@@ -27,5 +27,6 @@ const studentSchema = new mongoose.Schema({
 });
 
 //create the student model
-const Student =  mongoose.model('Student',studentSchema);
-module.exports = Student;
+const student =  mongoose.model('Student',studentSchema);
+
+module.exports = student;
