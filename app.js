@@ -1,8 +1,8 @@
 require('dotenv').config();
 
 const express = require('express');
-
 const app = express();
+
 const connectDB = require('./config/db')
 const requestLogger = require('./middleware/requestLogger')
 const errorHandler = require('./middleware/errorHandler')
@@ -50,6 +50,7 @@ const startServer = async() => {
         console.log(`Server is running on port ${PORT}`);
     });
 };
+
 startServer().catch((error) => {
     console.error('Application startup failed:', error);
     process.exit(1);

@@ -1,4 +1,4 @@
-const mongoose = require('mongoose')
+const mongoose = require('mongoose');
 
 //Define Schema 
 const studentSchema = new mongoose.Schema({
@@ -6,8 +6,19 @@ const studentSchema = new mongoose.Schema({
     name: {
         type: String,
         required:[true, 'Student name is required'],
-        trim: true
-
+        trim: true,
+        minlength: [2, 'Name must contain atleast 2 Character'],
+        maxlength: [60, 'Nmae cannot exceed 60 characters']
+    },
+    email:{
+        type: String,
+        required: [true,'Student email is required'],
+        trim: true,
+        lowercase: true,
+        match: [
+            /^\S+@\S+\.\S+$/, 'Please provide a valid email address'],
+        unique: true,
+        sparse: true,
     },
     course: {
         type: String,
@@ -19,7 +30,11 @@ const studentSchema = new mongoose.Schema({
         type: Number,
         required: [true, 'Student level must be provided'],
         min: [100, 'Level cannot be below 100'],
-        max: [400, 'Level cannot exceed 400']
+        max: [400, 'Level cannot exceed 400'],
+        validate: {
+            validator: Number.isInteger,
+            message: 'Level must be a whole number'
+        }
     }
 
 },{
@@ -27,6 +42,6 @@ const studentSchema = new mongoose.Schema({
 });
 
 //create the student model
-const student =  mongoose.model('Student',studentSchema);
+const Student =  mongoose.model('Student',studentSchema);
 
-module.exports = student;
+module.exports = Student;
