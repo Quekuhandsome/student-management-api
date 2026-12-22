@@ -8,7 +8,7 @@ const studentSchema = new mongoose.Schema({
         required:[true, 'Student name is required'],
         trim: true,
         minlength: [2, 'Name must contain atleast 2 Character'],
-        maxlength: [60, 'Nmae cannot exceed 60 characters']
+        maxlength: [60, 'Name cannot exceed 60 characters']
     },
     email:{
         type: String,

@@ -13,7 +13,7 @@ const errorHandler = (err, req, res, next) => {
     }
 
 //handle Invalid MongooseDb values
-    if(err.name === 'castError'){
+    if(err.name === 'CastError'){
         statusCode = 400;
         message = `Invalid value for ${err.path}`;
     }
