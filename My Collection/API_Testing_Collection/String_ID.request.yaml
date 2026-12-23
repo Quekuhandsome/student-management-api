@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/students/abc
+method: GET
+body:
+  type: text
+  content: ""
+order: 7000

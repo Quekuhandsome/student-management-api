@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/students/999
+method: DELETE
+body:
+  type: json
+  content: "{\r\n    \"name\": \"John Sash\"\r\n}"
+order: 11000

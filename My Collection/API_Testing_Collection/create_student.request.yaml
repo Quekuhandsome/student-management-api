@@ -1,0 +1,15 @@
+$kind: http-request
+url: http://localhost:3000/students
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"name\": \"Wonder Yaotse\",\r
+
+    \    \"course\": \"CyberSecurity\",\r
+
+    \    \"level\": 400\r
+
+    }"
+order: 3000

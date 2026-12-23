@@ -4,11 +4,111 @@ const Student = require("../models/Student");
 //Get All students
 const getAllStudents = async (req, res, next) => {
   try {
-    const students = await Student.find();
-    res.status(200).json({
-      count: students.length,
-      students,
-    });
+    //Get query parameters fro URL
+    const {
+        search,
+        course,
+        level,
+        page = 1,
+        limit = 10
+    } = req.query;
+    
+    //convert pagination value from string to number
+    const currentPage = Number(page);
+    const pageLimit = Number(limit);
+
+console.log('Query parameters:', req.query);
+console.log('Page:', page);
+console.log('Limit:', limit);
+console.log('Current page:', currentPage);
+console.log('Page limit:', pageLimit);
+
+
+    //validate Pagination values
+
+    if(
+        !Number.isInteger(currentPage)||
+        !Number.isInteger(pageLimit) ||
+        currentPage < 1 || 
+        pageLimit < 1  ||
+        pageLimit > 100
+      ) {
+
+        return  res.status(400).json({
+          error: 'Page must be a positive integer and limit must be between 1 and 100'
+        });
+    }
+
+    //create an empty filter object
+    const filter = {};
+
+    //search student by name
+    if (search){
+      const safeSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      
+      filter.name = {
+        $regex: safeSearch,
+        $options: 'i'
+      };
+    
+    }
+
+    //Filter students by course
+
+    if(course){
+      const safeCourse = course.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+      filter.course = {
+        $regex: `^${safeCourse}$`,
+        $options: 'i'
+      }
+    }
+
+  //Filter students by level
+  if (level !== undefined) {
+            const studentLevel = Number(level);
+
+            if (
+                !Number.isInteger(studentLevel) ||
+                studentLevel < 100 ||
+                studentLevel > 400
+            ) {
+                return res.status(400).json({
+                    error: 'Level must be a whole number between 100 and 400'
+              });
+        }
+
+        filter.level = studentLevel;
+  }
+
+  //calculate how many records to skip
+  const skip = (currentPage - 1) * pageLimit;
+
+
+  //retrieve students and count matching records
+  const students = await Student.find(filter)
+      .sort({createdAt: -1})
+      .skip(skip)
+      .limit(pageLimit);
+
+  const totalStudents = await Student.countDocuments(filter);
+  const totalPages = Math.ceil(totalStudents / pageLimit);
+
+  //Return the response
+  res.status(200).json({
+    success: true,
+    count: students.length,
+    pagination: {
+      totalStudents,
+      totalPages,
+      currentPage,
+      pageLimit,
+
+      hasNextPage: currentPage < totalPages,
+      hasPreviousPage: currentPage >1
+    },
+    students
+  });
   } catch (error) {
     next(error);
   }

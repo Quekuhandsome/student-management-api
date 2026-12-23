@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:3000/students/1
+method: PUT
+body:
+  type: json
+  content: "{\r\n    \r\n}"
+order: 10000
