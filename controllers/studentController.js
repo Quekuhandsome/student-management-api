@@ -10,18 +10,20 @@ const getAllStudents = async (req, res, next) => {
         course,
         level,
         page = 1,
-        limit = 10
+        limit = 10,
+        sort = 'createdAt',
+        order = 'desc'
     } = req.query;
     
     //convert pagination value from string to number
     const currentPage = Number(page);
     const pageLimit = Number(limit);
 
-console.log('Query parameters:', req.query);
-console.log('Page:', page);
-console.log('Limit:', limit);
-console.log('Current page:', currentPage);
-console.log('Page limit:', pageLimit);
+// console.log('Query parameters:', req.query);
+// console.log('Page:', page);
+// console.log('Limit:', limit);
+// console.log('Current page:', currentPage);
+// console.log('Page limit:', pageLimit);
 
 
     //validate Pagination values
@@ -38,6 +40,35 @@ console.log('Page limit:', pageLimit);
           error: 'Page must be a positive integer and limit must be between 1 and 100'
         });
     }
+
+    //only allow approved sort fields to be  sorted
+
+    const allowedSortFields = [
+      'name',
+      'course',
+      'level',
+      'createdAt',
+    ];
+
+    if (!allowedSortFields.includes(sort)) {
+    return res.status(400).json({
+        error: 'Invalid sort field'
+    });
+}
+
+// Validate sort order
+if (!['asc', 'desc'].includes(order)) {
+    return res.status(400).json({
+        error: 'Order must be asc or desc'
+    });
+}
+
+const sortDirection = order === 'asc' ? 1 : -1;
+
+const sortOptions = {
+    [sort]: sortDirection,
+    _id: sortDirection
+};
 
     //create an empty filter object
     const filter = {};
