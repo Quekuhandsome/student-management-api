@@ -19,14 +19,9 @@ const getAllStudents = async (req, res, next) => {
     const currentPage = Number(page);
     const pageLimit = Number(limit);
 
-// console.log('Query parameters:', req.query);
-// console.log('Page:', page);
-// console.log('Limit:', limit);
-// console.log('Current page:', currentPage);
-// console.log('Page limit:', pageLimit);
 
 
-    //validate Pagination values
+    //Validate Pagination values
 
     if(
         !Number.isInteger(currentPage)||
@@ -125,19 +120,49 @@ const sortOptions = {
   const totalStudents = await Student.countDocuments(filter);
   const totalPages = Math.ceil(totalStudents / pageLimit);
 
+  const hasNextPage = currentPage < totalPages;
+  const hasPreviousPage = currentPage > 1;
+
+  const nextPage = hasNextPage ? currentPage + 1 : null;
+  const previousPage = hasPreviousPage ? currentPage - 1 : null;
+
+  const firstRecord = totalStudents === 0
+  ? null
+  : skip + 1;
+  const lastRecord = skip + students.length;
+
   //Return the response
   res.status(200).json({
     success: true,
     count: students.length,
+
     pagination: {
       totalStudents,
       totalPages,
       currentPage,
       pageLimit,
 
-      hasNextPage: currentPage < totalPages,
-      hasPreviousPage: currentPage >1
+      hasNextPage,
+      hasPreviousPage,
+
+      nextPage,
+      previousPage,
+
+      firstRecord,
+      lastRecord 
     },
+
+    sorting:{
+      sort,
+      order
+    },
+
+    filter:{
+      search: search || null,
+      course: course || null,
+      level: level || null
+    },
+    
     students
   });
   } catch (error) {
